@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Parent Dashboard</title>
+<link rel="stylesheet" href="../css/style.css">
+<style>
+  /* ====== Global ====== */
+  body {
+    font-family: 'Segoe UI', Arial, sans-serif;
+    margin: 0;
+    padding: 20px;
+    background: #f4f6f8;
+    color: #333;
+  }
+  header {
+    text-align: center;
+    margin-bottom: 25px;
+  }
+  header h1 {
+    font-size: 2rem;
+    margin-bottom: 5px;
+    color: #007BFF;
+  }
+  header p {
+    margin-top: 0;
+    color: #555;
+  }
+
+  /* ====== Sections ====== */
+  section {
+    background: #fff;
+    padding: 20px;
+    margin-bottom: 25px;
+    border-radius: 10px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+  }
+  h2 {
+    margin-top: 0;
+    color: #007BFF;
+  }
+
+  /* ====== Inputs & Buttons ====== */
+  input, select {
+    padding: 12px 15px;
+    font-size: 1rem;
+    border-radius: 6px;
+    border: 1px solid #ccc;
+    flex: 1;
+  }
+  button {
+    padding: 12px 20px;
+    border: none;
+    border-radius: 6px;
+    font-size: 1rem;
+    background-color: #007BFF;
+    color: white;
+    cursor: pointer;
+    transition: 0.3s;
+  }
+  button:hover {
+    background-color: #0056b3;
+  }
+
+  /* ====== Flex Helpers ====== */
+  .flex-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+    margin-bottom: 15px;
+  }
+  .flex-col {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  /* ====== Table Styles ====== */
+  #parentResultsContainer {
+    overflow-x: auto;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 15px;
+  }
+  th, td {
+    border: 1px solid #ccc;
+    padding: 10px;
+    text-align: center;
+  }
+  th {
+    background-color: #007BFF;
+    color: white;
+    position: sticky;
+    top: 0;
+  }
+  tr:nth-child(even) {
+    background-color: #f2f2f2;
+  }
+
+  /* ====== Totals ====== */
+  #totals {
+    font-weight: bold;
+    margin-top: 10px;
+    font-size: 1.1em;
+    color: #007BFF;
+  }
+
+  /* ====== Notification Banner ====== */
+  #notificationContainer {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    width: 300px;
+    z-index: 9999;
+  }
+
+  /* ====== Responsive ====== */
+  @media (max-width: 768px) {
+    .flex-row {
+      flex-direction: column;
+      gap: 10px;
+    }
+    input, select, button {
+      width: 100%;
+    }
+    th, td {
+      font-size: 0.9rem;
+    }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Parent Dashboard</h1>
+  <p>View your child's results by Term & Year</p>
+</header>
+
+<!-- Notification Container -->
+<div id="notificationContainer"></div>
+
+<!-- Parent Login -->
+<section class="parent-login">
+  <h2>Login to View Results</h2>
+  <div class="flex-col">
+    <input type="text" id="parentPhone" placeholder="Parent Phone Number">
+    <input type="text" id="studentAdmNo" placeholder="Student Admission Number">
+    <div class="flex-row">
+      <select id="termSelect">
+        <option value="">Select Term</option>
+        <option value="1">Term 1</option>
+        <option value="2">Term 2</option>
+        <option value="3">Term 3</option>
+      </select>
+      <select id="yearSelect">
+        <option value="">Select Year</option>
+      </select>
+    </div>
+    <button id="parentLoginBtn">View Results</button>
+  </div>
+</section>
+
+<!-- Results Display -->
+<section>
+  <h2>Results</h2>
+  <div id="parentResultsContainer">
+    <table id="resultsTable">
+      <thead>
+        <tr>
+          <th>Subject</th>
+          <th>Midterm</th>
+          <th>End Term</th>
+          <th>Total</th>
+          <th>Percentage</th>
+          <th>Band</th>
+          <th>Points</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td colspan="7">No results found</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p id="totals"></p>
+  <button id="printReportBtn">Print Report</button>
+</section>
+
+<script type="module" src="../js/parent.js"></script>
+</body>
+</html>

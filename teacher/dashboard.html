@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Teacher Dashboard - Chuna Preparatory</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 10px;
+      padding: 0;
+      background: #f4f4f4;
+    }
+    header h1 { margin-bottom: 5px; font-size: 1.8rem; }
+    header p { margin-top: 0; color: #555; font-size: 1rem; }
+    section { background: #fff; padding: 15px; margin-bottom: 20px; border-radius: 10px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+    h2 { color: #007BFF; margin-top: 0; font-size: 1.3rem; }
+    .flex-row { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 10px; align-items: center; }
+    .flex-col { display: flex; flex-direction: column; gap: 5px; flex: 1; }
+    input, select, button { padding: 10px; font-size: 1rem; border-radius: 5px; border: 1px solid #ccc; flex: 1; }
+    button { cursor: pointer; background-color: #007BFF; color: white; border: none; transition: background 0.3s; }
+    button:hover { background-color: #0056b3; }
+    .studentCard { background: #e9f1ff; padding: 10px; margin-bottom: 15px; border-radius: 8px; }
+    .studentCard table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+    .studentCard th, .studentCard td { border: 1px solid #ccc; padding: 6px; font-size: 0.9rem; }
+    .studentCard th { background-color: #007BFF; color: white; }
+    .message { font-size: 0.9rem; color: #555; }
+    @media (max-width: 768px) { 
+      .flex-row { flex-direction: column; } 
+      input, select, button { width: 100%; } 
+      .studentCard table, .studentCard th, .studentCard td { font-size: 0.8rem; } 
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>Teacher Dashboard</h1>
+  <p>Manage your students and enter results</p>
+</header>
+
+<!-- Register New Student -->
+<section>
+  <h2>Register New Student</h2>
+  <div class="flex-col student-registration">
+    <div class="flex-row">
+      <input type="text" id="admNo" placeholder="Admission Number">
+      <input type="text" id="studentName" placeholder="Student Name">
+    </div>
+    <div class="flex-row">
+      <input type="text" id="parentPhone" placeholder="Parent Phone Number">
+      <select id="studentGrade" disabled></select>
+    </div>
+    <button id="registerStudentBtn">Register Student</button>
+    <p class="message info">Each student will require admin approval before appearing in results.</p>
+  </div>
+</section>
+
+<!-- Enter Student Results -->
+<section>
+  <h2>Enter Student Results</h2>
+
+  <!-- Controls -->
+  <div class="flex-row">
+    <select id="selectGradeForResults" disabled></select>
+    <select id="termSelect">
+      <option value="">Select Term</option>
+      <option value="Term 1">Term 1</option>
+      <option value="Term 2">Term 2</option>
+      <option value="Term 3">Term 3</option>
+    </select>
+    <input type="number" id="yearInput" placeholder="Enter Year (e.g., 2026)">
+    <button id="loadStudentsBtn">Load Students</button>
+    <button id="setFullMarksBtn">Set Full Marks for All Subjects</button>
+  </div>
+
+  <div id="studentsResultsContainer" class="flex-col"></div>
+
+  <p class="message info">
+    Set full marks first, then enter Midterm & End Term marks for each student and click "Save Results" per student.
+  </p>
+</section>
+
+<script type="module">
+  import { auth, db } from "../firebase/config.js";
+  import { collection, addDoc, query, where, getDocs, doc, updateDoc, setDoc } from "https://www.gstatic.com/firebasejs/12.7.0/firebase-firestore.js";
+
+  // =========================
+  // CBC Subjects per Grade
+  // =========================
+  const classSubjects = {
+    "1": ["Mathematics","English","Kiswahili","Environmental Activities","Creative Activities"],
+    "2": ["Mathematics","English","Kiswahili","Environmental Activities","Creative Activities"],
+    "3": ["Mathematics","English","Kiswahili","Environmental Activities","Creative Activities"],
+    "4": ["Mathematics","English","Kiswahili","Integrated Science","Social Studies","Religious Education","Creative Arts","Agriculture","Pre-Technical Studies"],
+    "5": ["Mathematics","English","Kiswahili","Integrated Science","Social Studies","Religious Education","Creative Arts","Agriculture","Pre-Technical Studies"],
+    "6": ["Mathematics","English","Kiswahili","Integrated Science","Social Studies","Religious Education","Creative Arts","Agriculture","Pre-Technical Studies"],
+    "7": ["Mathematics","English","Kiswahili","Integrated Science","Social Studies","Religious Education","Creative Arts","Agriculture","Pre-Technical Studies"],
+    "8": ["Mathematics","English","Kiswahili","Integrated Science","Social Studies","Religious Education","Creative Arts","Agriculture","Pre-Technical Studies"],
+    "9": ["Mathematics","English","Kiswahili","Integrated Science","Social Studies","Religious Education","Creative Arts","Agriculture","Pre-Technical Studies"]
+  };
+
+  // Teacher's class from URL
+  const urlParams = new URLSearchParams(window.location.search);
+  const teacherClass = urlParams.get("class");
+  if (!teacherClass) { alert("No class assigned."); throw new Error("No class assigned."); }
+
+  // Set grade dropdowns to teacher's class
+  const studentGrade = document.getElementById("studentGrade");
+  studentGrade.innerHTML = `<option value="${teacherClass}">Grade ${teacherClass}</option>`;
+  studentGrade.value = teacherClass;
+
+  const selectGradeForResults = document.getElementById("selectGradeForResults");
+  selectGradeForResults.innerHTML = `<option value="${teacherClass}">Grade ${teacherClass}</option>`;
+  selectGradeForResults.value = teacherClass;
+
+  // =========================
+  // Register Student
+  // =========================
+  document.getElementById("registerStudentBtn").addEventListener("click", async () => {
+    const admNo = document.getElementById("admNo").value.trim();
+    const name = document.getElementById("studentName").value.trim();
+    const parentPhone = document.getElementById("parentPhone").value.trim();
+
+    if (!admNo || !name || !parentPhone) return alert("Fill all fields");
+
+    try {
+      await addDoc(collection(db, "students"), { admNo, name, parentPhone, grade: teacherClass, approved: false });
+      alert("Student registered successfully! Awaiting admin approval.");
+      document.getElementById("admNo").value = "";
+      document.getElementById("studentName").value = "";
+      document.getElementById("parentPhone").value = "";
+    } catch (err) {
+      console.error(err); alert("Error registering student.");
+    }
+  });
+
+  // =========================
+  // Load Students and Render Results Form
+  // =========================
+  document.getElementById("loadStudentsBtn").addEventListener("click", async () => {
+    const term = document.getElementById("termSelect").value;
+    const year = document.getElementById("yearInput").value;
+    const container = document.getElementById("studentsResultsContainer");
+    container.innerHTML = "";
+
+    if (!term || !year) return alert("Select term and year");
+
+    try {
+      const q = query(collection(db, "students"), where("grade", "==", teacherClass), where("approved", "==", true));
+      const snapshot = await getDocs(q);
+      if (snapshot.empty) { container.innerHTML = "<p>No students found.</p>"; return; }
+
+      snapshot.forEach(studentDoc => {
+        const student = studentDoc.data();
+        const studentId = studentDoc.id;
+
+        const card = document.createElement("div");
+        card.className = "studentCard";
+
+        // Generate subject rows dynamically with 'Out Of' input
+        let tableRows = "";
+        classSubjects[teacherClass].forEach(subject => {
+          tableRows += `
+            <tr>
+              <td>${subject}</td>
+              <td>
+                <input type="number" data-subject="${subject}_mid" placeholder="Midterm">
+                <input type="number" data-subject="${subject}_mid_out" placeholder="Out Of" style="width:60px">
+              </td>
+              <td>
+                <input type="number" data-subject="${subject}_end" placeholder="End Term">
+                <input type="number" data-subject="${subject}_end_out" placeholder="Out Of" style="width:60px">
+              </td>
+            </tr>
+          `;
+        });
+
+        card.innerHTML = `
+          <h3>${student.name} (${student.admNo})</h3>
+          <table>
+            <thead>
+              <tr><th>Subject</th><th>Midterm</th><th>End Term</th></tr>
+            </thead>
+            <tbody>${tableRows}</tbody>
+          </table>
+          <button data-id="${studentId}">Save Results</button>
+        `;
+        container.appendChild(card);
+
+        // Save Results
+        card.querySelector("button").addEventListener("click", async () => {
+          const inputs = card.querySelectorAll("input");
+          const results = {};
+          inputs.forEach(inp => results[inp.dataset.subject] = Number(inp.value) || 0);
+
+          try {
+            await updateDoc(doc(db, "results", `${studentId}_${term}_${year}`), results).catch(async () => {
+              await setDoc(doc(db, "results", `${studentId}_${term}_${year}`), results);
+            });
+            alert("Results saved for " + student.name);
+          } catch (err) {
+            console.error(err); alert("Error saving results");
+          }
+        });
+      });
+    } catch (err) {
+      console.error(err);
+      alert("Error loading students");
+    }
+  });
+
+  // =========================
+  // Set Full Marks Button
+  // =========================
+  document.getElementById("setFullMarksBtn").addEventListener("click", () => {
+    alert("Set full marks functionality coming soon");
+  });
+</script>
+
+</body>
+</html>

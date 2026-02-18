@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Teacher Login - Chuna Preparatory</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <style>
+    body {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      background: #f4f6f8;
+    }
+
+    .login-card {
+      background: #fff;
+      padding: 40px 30px;
+      border-radius: 10px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+      width: 100%;
+      max-width: 400px;
+      text-align: center;
+    }
+
+    .login-card img.logo {
+      width: 80px;
+      height: 80px;
+      border-radius: 50%;
+      margin-bottom: 15px;
+      object-fit: cover;
+      border: 2px solid #007BFF;
+    }
+
+    .login-card h2 {
+      color: #007BFF;
+      margin-bottom: 25px;
+      font-size: 1.8rem;
+    }
+
+    .login-card input {
+      width: 100%;
+      padding: 12px 15px;
+      margin: 10px 0;
+      border: 1px solid #ccc;
+      border-radius: 5px;
+      font-size: 1rem;
+      transition: border-color 0.3s, box-shadow 0.3s;
+    }
+
+    .login-card input:focus {
+      outline: none;
+      border-color: #007BFF;
+      box-shadow: 0 0 5px #007BFF;
+    }
+
+    .login-card button {
+      width: 100%;
+      padding: 12px;
+      margin-top: 15px;
+      font-size: 1rem;
+      border-radius: 5px;
+      border: none;
+      background-color: #007BFF;
+      color: #fff;
+      cursor: pointer;
+      transition: background 0.3s, transform 0.2s;
+    }
+
+    .login-card button:hover {
+      background-color: #0056b3;
+      transform: scale(1.02);
+    }
+
+    .forgot-password {
+      display: block;
+      margin-top: 12px;
+      color: #007BFF;
+      font-size: 0.9rem;
+      text-decoration: none;
+    }
+
+    .forgot-password:hover {
+      text-decoration: underline;
+    }
+
+    @media(max-width:480px){
+      .login-card {
+        padding: 30px 20px;
+      }
+      .login-card img.logo {
+        width: 60px;
+        height: 60px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="login-card">
+    <img src="../assets/images/logo.jpeg" alt="Chuna Preparatory Logo" class="logo">
+    <h2>Teacher Login</h2>
+    <input type="text" id="teacherEmail" placeholder="Email">
+    <input type="password" id="teacherPassword" placeholder="Password">
+    <button id="teacherLoginBtn">Login</button>
+    <a href="#" class="forgot-password">Forgot Password?</a>
+  </div>
+
+  <script type="module">
+    import { auth, db } from "../firebase/config.js";
+    import { signInWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/12.7.0/firebase-auth.js";
+    import { doc, getDoc } from "https://www.gstatic.com/firebasejs/12.7.0/firebase-firestore.js";
+
+    const emailInput = document.getElementById("teacherEmail");
+    const passwordInput = document.getElementById("teacherPassword");
+    const loginBtn = document.getElementById("teacherLoginBtn");
+
+    loginBtn.addEventListener("click", async () => {
+      try {
+        const email = emailInput.value.trim();
+        const password = passwordInput.value.trim();
+
+        if (!email || !password) {
+          alert("Enter email and password");
+          return;
+        }
+
+        // Sign in
+        const userCredential = await signInWithEmailAndPassword(auth, email, password);
+        const user = userCredential.user;
+
+        // Get teacher info from Firestore
+        const teacherDoc = await getDoc(doc(db, "users", user.uid));
+        if (!teacherDoc.exists() || teacherDoc.data().role !== "teacher") {
+          alert("You are not authorized as a teacher");
+          await auth.signOut();
+          return;
+        }
+
+        const teacherClass = teacherDoc.data().classAssigned;
+
+        // Redirect to dashboard and pass class via query parameter
+        window.location.href = `dashboard.html?class=${teacherClass}`;
+
+      } catch (error) {
+        console.error(error);
+        alert("Login failed: " + error.message);
+      }
+    });
+  </script>
+
+</body>
+</html>

@@ -1,0 +1,214 @@
+/* ==========================
+   General Body and Layout
+========================== */
+body {
+  font-family: Arial, sans-serif;
+  margin: 20px;
+  background-color: #f4f6f8;
+  color: #333;
+}
+
+h1, h2 {
+  margin: 0;
+}
+
+header h1 {
+  font-size: 2rem;
+  margin-bottom: 5px;
+}
+
+header p {
+  color: #555;
+  margin-top: 5px;
+}
+
+/* ==========================
+   Sections
+========================== */
+section {
+  margin-bottom: 30px;
+  padding: 20px;
+  border-radius: 8px;
+  background-color: #ffffff;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+  border: 1px solid #ddd;
+}
+
+h2 {
+  margin-bottom: 15px;
+  color: #007BFF;
+  font-size: 1.4rem;
+}
+
+/* ==========================
+   Tables
+========================== */
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 10px;
+}
+
+th, td {
+  border: 1px solid #ccc;
+  padding: 8px;
+  text-align: left;
+}
+
+th {
+  background-color: #007BFF;
+  color: white;
+}
+
+tr:nth-child(even) {
+  background-color: #f2f2f2;
+}
+
+/* ==========================
+   Form Inputs & Buttons
+========================== */
+input, select, button {
+  padding: 8px 12px;
+  margin: 5px 0;
+  font-size: 1rem;
+  border-radius: 5px;
+  border: 1px solid #ccc;
+}
+
+input:focus, select:focus {
+  outline: none;
+  border-color: #007BFF;
+  box-shadow: 0 0 4px #007BFF;
+}
+
+button {
+  cursor: pointer;
+  background-color: #007BFF;
+  color: white;
+  border: none;
+  transition: all 0.2s ease;
+}
+
+button:hover {
+  background-color: #0056b3;
+}
+
+button.danger {
+  background-color: #dc3545;
+}
+
+button.danger:hover {
+  background-color: #a71d2a;
+}
+
+/* ==========================
+   Flex Layouts
+========================== */
+.flex-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  margin-bottom: 10px;
+}
+
+.flex-col {
+  display: flex;
+  flex-direction: column;
+}
+
+/* ==========================
+   Margin Utilities
+========================== */
+.mt-10 {
+  margin-top: 10px;
+}
+
+.mt-15 {
+  margin-top: 15px;
+}
+
+/* ==========================
+   Messages / Banners
+========================== */
+#messageBanner {
+  position: fixed;
+  top: -60px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 12px 20px;
+  border-radius: 5px;
+  font-size: 1rem;
+  z-index: 9999;
+  color: #fff;
+  min-width: 250px;
+  text-align: center;
+  box-shadow: 0 4px 6px rgba(0,0,0,0.2);
+  transition: top 0.5s ease, opacity 0.5s ease;
+  opacity: 0;
+}
+
+#messageBanner.show {
+  top: 10px;
+  opacity: 1;
+}
+
+/* Message types */
+#messageBanner.success {
+  background-color: #28a745;
+}
+
+#messageBanner.info {
+  background-color: #007BFF;
+}
+
+#messageBanner.danger {
+  background-color: #dc3545;
+}
+
+/* ==========================
+   Responsive Design
+========================== */
+@media (max-width: 768px) {
+  .flex-row {
+    flex-direction: column;
+  }
+
+  table, th, td {
+    font-size: 0.9rem;
+  }
+
+  input, select, button {
+    width: 100%;
+  }
+}
+
+@media (max-width: 480px) {
+  body {
+    margin: 10px;
+  }
+
+  h1 {
+    font-size: 1.5rem;
+  }
+
+  h2 {
+    font-size: 1.2rem;
+  }
+.social-icons a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 50px;
+  height: 50px;
+  background: #007BFF;
+  color: #fff;
+  border-radius: 50%;
+  font-size: 1.5rem; /* bigger icons */
+  transition: all 0.3s;
+}
+
+.social-icons a:hover {
+  background: #0056b3;
+  transform: scale(1.2);
+}
